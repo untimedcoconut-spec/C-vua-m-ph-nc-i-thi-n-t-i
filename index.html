@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cờ Ma Âm Phủ - Diêm Vương Các vs Bách Quỷ Dân Gian</title>
+  <style>
+    :root {
+      --bg-dark: #09070d;
+      --bg-panel: #14101c;
+      --gold: #e6b85c;
+      --gold-soft: #9e7b36;
+      --red-faction: #b8292f;
+      --red-glow: rgba(217, 56, 62, 0.35);
+      --green-faction: #1e7e68;
+      --green-glow: rgba(46, 196, 156, 0.32);
+      --text-main: #f4ebd9;
+      --text-muted: #b5a791;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 85%, rgba(168, 32, 38, 0.18), transparent 42%),
+        radial-gradient(circle at 80% 15%, rgba(28, 138, 112, 0.18), transparent 42%),
+        linear-gradient(180deg, #07050b 0%, #120d1a 50%, #09060c 100%);
+      color: var(--text-main);
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 36px;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      max-width: 780px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffd27d, #fff2cc, #5ef2c6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 12px rgba(230, 184, 92, 0.25));
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .hud-bar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(20, 16, 28, 0.88);
+      border: 1px solid rgba(230, 184, 92, 0.28);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .turn-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .turn-badge.red {
+      border-color: rgba(230, 72, 78, 0.6);
+      box-shadow: 0 0 14px var(--red-glow);
+      color: #ff9c9f;
+    }
+
+    .turn-badge.green {
+      border-color: rgba(64, 212, 172, 0.6);
+      box-shadow: 0 0 14px var(--green-glow);
+      color: #87f7d8;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select {
+      background: #211a2e;
+      color: var(--text-main);
+      border: 1px solid rgba(230, 184, 92, 0.35);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:hover:not(:disabled), select:hover {
+      background: #2d233f;
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.skill-btn {
+      background: linear-gradient(135deg, #4b1520, #231834);
+      border-color: #f3b54a;
+      color: #ffe29e;
+    }
+
+    button.skill-btn.active-skill {
+      background: linear-gradient(135deg, #b8292f, #d97706);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+    }
+
+    .board-wrapper {
+      position: relative;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, #271b18, #140f1a 52%, #112422);
+      border: 2px solid rgba(230, 184, 92, 0.45);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.8),
+        inset 0 0 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .faction-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 4px 8px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+    }
+
+    .faction-banner.top {
+      margin-bottom: 8px;
+      background: rgba(24, 110, 90, 0.22);
+      border: 1px solid rgba(62, 206, 166, 0.3);
+      color: #8af5d7;
+    }
+
+    .faction-banner.bottom {
+      margin-top: 8px;
+      margin-bottom: 0;
+      background: rgba(155, 34, 40, 0.24);
+      border: 1px solid rgba(235, 86, 92, 0.32);
+      color: #ffaba8;
+    }
+
+    .board-container {
+      position: relative;
+      width: min(88vw, 520px);
+      height: min(88vw, 520px);
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(230, 184, 92, 0.55);
+    }
+
+    /* Ranh giới phân chia U Minh (trên) và Âm Phủ Điện (dưới) */
+    .realm-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 4px;
+      background: linear-gradient(90deg, rgba(64, 212, 172, 0.75), rgba(255, 214, 115, 0.95), rgba(232, 68, 74, 0.75));
+      box-shadow: 0 0 12px rgba(255, 208, 102, 0.7);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .ma-troi-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .ma-troi {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatWisp var(--dur, 6s) ease-in-out infinite alternate;
+      opacity: 0.75;
+    }
+
+    @keyframes floatWisp {
+      0% { transform: translate(0px, 0px) scale(0.9); opacity: 0.45; }
+      50% { transform: translate(var(--dx, 12px), var(--dy, -14px)) scale(1.15); opacity: 0.9; }
+      100% { transform: translate(calc(var(--dx, 12px) * -0.6), calc(var(--dy, -14px) * 0.7)) scale(0.95); opacity: 0.5; }
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    /* Nửa trên (row 0..3): Bách Quỷ Dân Gian - Đầm lầy & Rừng U Minh xanh ngọc/rêu */
+    .cell.realm-top.light {
+      background: linear-gradient(145deg, #274a43, #1d3934);
+      box-shadow: inset 0 0 10px rgba(102, 226, 190, 0.14);
+    }
+    .cell.realm-top.dark {
+      background: linear-gradient(145deg, #152b28, #0e1e1c);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Nửa dưới (row 4..7): Diêm Vương Các - Âm Phủ Điện đỏ thẫm & gạch cổ */
+    .cell.realm-bottom.light {
+      background: linear-gradient(145deg, #592226, #42171b);
+      box-shadow: inset 0 0 10px rgba(244, 178, 86, 0.14);
+    }
+    .cell.realm-bottom.dark {
+      background: linear-gradient(145deg, #2c1318, #1d0c10);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .cell.selected {
+      outline: 3px solid #ffe07d;
+      outline-offset: -3px;
+      z-index: 6;
+      box-shadow: inset 0 0 18px rgba(255, 224, 125, 0.55);
+    }
+
+    .cell.valid-move::after {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(255, 226, 122, 0.85);
+      box-shadow: 0 0 10px rgba(255, 226, 122, 0.95);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .cell.valid-capture {
+      box-shadow: inset 0 0 0 3px rgba(255, 92, 92, 0.92), inset 0 0 16px rgba(255, 64, 64, 0.5);
+    }
+
+    .cell.skill-target {
+      box-shadow: inset 0 0 0 3px #fbbf24, inset 0 0 18px rgba(251, 191, 36, 0.65);
+      animation: pulseTarget 0.9s infinite alternate;
+    }
+
+    @keyframes pulseTarget {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.28); }
+    }
+
+    .piece {
+      width: 86%;
+      height: 86%;
+      position: relative;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .piece svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .piece.red svg {
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 6px rgba(232, 74, 80, 0.35));
+    }
+
+    .piece.green svg {
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 6px rgba(52, 211, 168, 0.35));
+    }
+
+    .cell:hover .piece {
+      transform: scale(1.06);
+    }
+
+    .floating-fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .fx-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-weight: 800;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(12, 9, 18, 0.88);
+      border: 1px solid rgba(255, 214, 115, 0.7);
+      color: #ffe49e;
+      animation: fxPop 1.25s ease-out forwards;
+    }
+
+    @keyframes fxPop {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95); }
+    }
+
+    .info-grid {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background: rgba(20, 16, 28, 0.9);
+      border: 1px solid rgba(230, 184, 92, 0.24);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--gold);
+    }
+
+    .log-box {
+      max-height: 125px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    .log-item {
+      margin-bottom: 5px;
+      border-left: 2px solid rgba(230, 184, 92, 0.35);
+      padding-left: 8px;
+    }
+
+    .faction-contrast {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .f-box {
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .f-box.red-box {
+      background: rgba(155, 34, 40, 0.16);
+      border: 1px solid rgba(232, 82, 88, 0.32);
+    }
+
+    .f-box.green-box {
+      background: rgba(26, 120, 98, 0.16);
+      border: 1px solid rgba(64, 212, 172, 0.32);
+    }
+
+    .f-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .f-box ul {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #171221;
+      border: 1px solid rgba(230, 184, 92, 0.5);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-size: 1.2rem;
+    }
+
+    .modal p, .modal li {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cờ Ma Âm Phủ</h1>
+    <div class="subtitle">Diêm Vương Các (Đỏ - Âm Phủ Điện) đối đầu Bách Quỷ Dân Gian (Xanh - Rừng U Minh)</div>
+  </header>
+
+  <div class="hud-bar">
+    <div id="turnBadge" class="turn-badge red">Lượt: Diêm Vương Các (Đỏ)</div>
+    <div class="controls">
+      <select id="modeSelect" title="Chế độ chơi">
+        <option value="ai">Đấu với Máy (Bách Quỷ)</option>
+        <option value="pvp">2 Người chơi</option>
+      </select>
+      <button id="skillBtn" class="skill-btn" title="Dùng kỹ năng đặc biệt của Lãnh Chúa">✦ Linh Lực Lãnh Chúa (Sẵn sàng)</button>
+      <button id="rulesBtn">Luật &amp; Nhân vật</button>
+      <button id="resetBtn">Ván mới</button>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="faction-banner top">
+      <span>◈ BÁCH QUỶ DÂN GIAN (RỪNG U MINH &amp; ĐẦM LẦY)</span>
+      <span>CHẰN TINH</span>
+    </div>
+
+    <div id="board" class="board-container">
+      <div class="realm-divider"></div>
+      <div id="maTroiLayer" class="ma-troi-layer"></div>
+      <div id="fxLayer" class="floating-fx"></div>
+    </div>
+
+    <div class="faction-banner bottom">
+      <span>❖ DIÊM VƯƠNG CÁC (ÂM PHỦ ĐIỆN)</span>
+      <span>DIÊM VƯƠNG</span>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="card">
+      <h3>Đối lập hai phe</h3>
+      <div class="faction-contrast">
+        <div class="f-box red-box">
+          <strong style="color:#ff9e9e;">Diêm Vương Các (Dưới)</strong>
+          <ul>
+            <li>Triều đình Âm Phủ, cờ lệnh &amp; xiềng xích.</li>
+            <li><b>Diêm Vương</b>: Trấn áp / triệu hồi uy quyền.</li>
+            <li><b>Mạnh Bà</b>, <b>Hắc Bạch Vô Thường</b>, <b>Ngưu Đầu</b>, <b>Mã Diện</b>, <b>Quỷ Sai</b>.</li>
+          </ul>
+        </div>
+        <div class="f-box green-box">
+          <strong style="color:#86f5d6;">Bách Quỷ Dân Gian (Trên)</strong>
+          <ul>
+            <li>Yêu ma dân gian, đầm lầy &amp; ma trơi.</li>
+            <li><b>Chằn Tinh</b>: Cuồng nộ xung kích / trói quỷ.</li>
+            <li><b>Ma Nữ Áo Trắng</b>, <b>Thần Trùng</b>, <b>Ma Da</b>, <b>Ma Lai</b>, <b>Cô Hồn</b>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Nhật ký âm ty</h3>
+      <div id="logBox" class="log-box">
+        <div class="log-item">Âm Phủ mở cửa! Diêm Vương Các đi trước. Bấm <b>Linh Lực Lãnh Chúa</b> để thi triển pháp thuật.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rulesModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Luật Chơi &amp; Đội Hình Cờ Ma Âm Phủ</h2>
+      <ul>
+        <li><b>Di chuyển cơ bản:</b> Vua (1 ô mọi hướng), Hậu (ngang/dọc/chéo nhiều ô), Xe (ngang/dọc), Tượng (chéo), Mã (đi chữ L), Tốt (tiến 1 ô, ăn chéo 1 ô).</li>
+        <li><b>Linh Lực Lãnh Chúa:</b> Mỗi phe có 1 lần thi triển mỗi ván. Diêm Vương có thể đẩy lùi/trấn áp quân địch kề bên; Chằn Tinh có thể xé toạc hàng phòng thủ xung quanh.</li>
+        <li><b>Chiến thắng:</b> Hạ gục Lãnh Chúa đối phương (Diêm Vương hoặc Chằn Tinh) để làm chủ Âm Phủ.</li>
+      </ul>
+      <div style="text-align:right;margin-top:12px;">
+        <button id="closeModalBtn">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PIECE_NAMES = {
+      red: {
+        K: "Diêm Vương",
+        Q: "Mạnh Bà",
+        R: "Hắc Bạch Vô Thường",
+        B: "Ngưu Đầu",
+        N: "Mã Diện",
+        P: "Quỷ Sai"
+      },
+      green: {
+        K: "Chằn Tinh",
+        Q: "Ma Nữ Áo Trắng",
+        R: "Thần Trùng",
+        B: "Ma Da",
+        N: "Ma Lai",
+        P: "Cô Hồn"
+      }
+    };
+
+    function createPieceSVG(color, type) {
+      const isRed = color === "red";
+      const baseFill = isRed ? "#7c1820" : "#12463b";
+      const rimStroke = isRed ? "#f5be58" : "#5ef2c6";
+      const accent = isRed ? "#ffcf6e" : "#7cf7d4";
+
+      const badge = `
+        <circle cx="50" cy="52" r="42" fill="${baseFill}" stroke="${rimStroke}" stroke-width="3.2"/>
+        <circle cx="50" cy="52" r="37" fill="none" stroke="${accent}" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="4 3"/>
+      `;
+
+      if (type === "K" && isRed) {
+        // Diêm Vương: Vương miện rồng/ngọc, râu dài, uy quyền
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M26 34 L34 18 L50 28 L66 18 L74 34 Z" fill="#f5be58" stroke="#4a1014" stroke-width="2"/>
+          <circle cx="50" cy="24" r="4" fill="#ff3b47"/>
+          <path d="M31 38 Q50 32 69 38 L66 63 Q50 74 34 63 Z" fill="#f6d5a8" stroke="#3b1215" stroke-width="2.2"/>
+          <path d="M37 47 L45 49 M63 47 L55 49" stroke="#2d090c" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="41" cy="51" r="2.2" fill="#d91e2a"/>
+          <circle cx="59" cy="51" r="2.2" fill="#d91e2a"/>
+          <path d="M39 62 Q41 82 37 89 M50 65 Q50 85 50 91 M61 62 Q59 82 63 89" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M24 77 Q50 69 76 77 L79 88 L21 88 Z" fill="#991b22" stroke="#f5be58" stroke-width="2"/>
+        </svg>`;
+      }
+
+      if (type === "K" && !isRed) {
+        // Chằn Tinh: Nanh nhọn, mắt dữ, vòng sừng quỷ rừng
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M25 36 Q20 17 34 16 Q37 25 34 34" fill="#5ef2c6" stroke="#08241e" stroke-width="2.2"/>
+          <path d="M75 36 Q80 17 66 16 Q63 25 66 34" fill="#5ef2c6" stroke="#08241e" stroke-width="2.2"/>
+          <path d="M29 37 Q50 30 71 37 L67 66 Q50 76 33 66 Z" fill="#2d7a66" stroke="#071e19" stroke-width="2.4"/>
+          <path d="M35 46 L46 50 M65 46 L54 50" stroke="#071e19" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="41" cy="51" r="2.6" fill="#ffdf5e"/>
+          <circle cx="59" cy="51" r="2.6" fill="#ffdf5e"/>
+          <path d="M39 63 L42 56 L45 63 M55 63 L58 56 L61 63" fill="#fffbeb" stroke="#071e19" stroke-width="1.4"/>
+          <path d="M23 78 Q50 70 77 78 L80 89 L20 89 Z" fill="#165748" stroke="#5ef2c6" stroke-width="2"/>
+        </svg>`;
+      }
+
+      if (type === "Q" && isRed) {
+        // Mạnh Bà: Khăn trùm đầu, bát canh Vong Tình bốc khói tím
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M26 78 C24 44 33 22 50 22 C67 22 76 44 74 78 Z" fill="#5b2149" stroke="#f5be58" stroke-width="2.2"/>
+          <ellipse cx="50" cy="48" rx="15" ry="16" fill="#f7dec0" stroke="#2d1124" stroke-width="2"/>
+          <circle cx="44" cy="48" r="2" fill="#2d1124"/>
+          <circle cx="56" cy="48" r="2" fill="#2d1124"/>
+          <path d="M46 56 Q50 59 54 56" stroke="#8b2635" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M32 72 Q50 86 68 72 L64 85 Q50 90 36 85 Z" fill="#c084fc" stroke="#3b0764" stroke-width="2"/>
+          <path d="M44 67 Q41 61 45 58 M56 67 Q59 61 55 58" stroke="#e9d5ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      if (type === "Q" && !isRed) {
+        // Ma Nữ Áo Trắng: Tóc đen dài xõa, áo trắng tà rách, lệ huyết
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M24 85 C20 50 27 20 50 20 C73 20 80 50 76 85 L64 76 L50 86 L36 76 Z" fill="#111827" stroke="#5ef2c6" stroke-width="1.8"/>
+          <ellipse cx="50" cy="45" rx="14" ry="16" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="44" cy="45" r="2.3" fill="#0f172a"/>
+          <circle cx="56" cy="45" r="2.3" fill="#0f172a"/>
+          <path d="M44 48 L43 55" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M30 66 L70 66 L74 87 L62 81 L50 88 L38 81 L26 87 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+        </svg>`;
+      }
+
+      if (type === "R" && isRed) {
+        // Hắc Bạch Vô Thường: Song quỷ trắng & đen + gậy câu hồn
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <rect x="20" y="24" width="12" height="14" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+          <circle cx="26" cy="46" r="10" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+          <path d="M16 82 L18 57 L34 57 L36 82 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+
+          <rect x="68" y="24" width="12" height="14" rx="2" fill="#18181b" stroke="#f5be58" stroke-width="1.8"/>
+          <circle cx="74" cy="46" r="10" fill="#27272a" stroke="#f5be58" stroke-width="2"/>
+          <path d="M64 82 L66 57 L82 57 L84 82 Z" fill="#18181b" stroke="#f5be58" stroke-width="2"/>
+
+          <line x1="50" y1="22" x2="50" y2="88" stroke="#f5be58" stroke-width="3.2"/>
+          <circle cx="50" cy="24" r="6" fill="none" stroke="#ffdf7d" stroke-width="2.4"/>
+        </svg>`;
+      }
+
+      if (type === "R" && !isRed) {
+        // Thần Trùng: Bia mộ dán bùa & bóng ma trùng tang
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M30 82 L30 38 Q30 22 50 22 Q70 22 70 38 L70 82 Z" fill="#1f3a35" stroke="#5ef2c6" stroke-width="2.2"/>
+          <rect x="41" y="34" width="18" height="24" fill="#fef08a" stroke="#7f1d1d" stroke-width="1.6"/>
+          <line x1="45" y1="40" x2="55" y2="40" stroke="#991b1b" stroke-width="2"/>
+          <line x1="45" y1="47" x2="55" y2="47" stroke="#991b1b" stroke-width="2"/>
+          <line x1="50" y1="36" x2="50" y2="55" stroke="#991b1b" stroke-width="1.8"/>
+          <path d="M36 82 Q50 66 64 82" fill="none" stroke="#8cf7d8" stroke-width="2.2"/>
+        </svg>`;
+      }
+
+      if (type === "B" && isRed) {
+        // Ngưu Đầu: Đầu trâu, sừng cong, khoen mũi & xiềng xích
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M26 42 Q14 24 27 17 Q34 25 34 37" fill="#f5d08a" stroke="#3b1215" stroke-width="2.2"/>
+          <path d="M74 42 Q86 24 73 17 Q66 25 66 37" fill="#f5d08a" stroke="#3b1215" stroke-width="2.2"/>
+          <path d="M31 35 L69 35 L65 68 L50 76 L35 68 Z" fill="#5c2329" stroke="#f5be58" stroke-width="2.2"/>
+          <circle cx="40" cy="48" r="2.6" fill="#ffdf6b"/>
+          <circle cx="60" cy="48" r="2.6" fill="#ffdf6b"/>
+          <ellipse cx="50" cy="63" rx="12" ry="7" fill="#9e3b42" stroke="#2a0a0d" stroke-width="1.8"/>
+          <circle cx="50" cy="69" r="5" fill="none" stroke="#f5be58" stroke-width="2.4"/>
+          <path d="M24 83 Q50 76 76 83" stroke="#d4d4d8" stroke-width="2.8" stroke-dasharray="5 3" fill="none"/>
+        </svg>`;
+      }
+
+      if (type === "B" && !isRed) {
+        // Ma Da: Đầu người đầm lầy, tóc rong xanh, móng tay dài
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M24 64 Q22 25 50 22 Q78 25 76 64" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="50" cy="48" r="16" fill="#2b6e5e" stroke="#08241e" stroke-width="2.2"/>
+          <circle cx="44" cy="47" r="2.4" fill="#a7f3d0"/>
+          <circle cx="56" cy="47" r="2.4" fill="#a7f3d0"/>
+          <path d="M43 56 Q50 61 57 56" stroke="#08241e" stroke-width="2" fill="none"/>
+          <path d="M22 82 L32 68 L37 78 M78 82 L68 68 L63 78" stroke="#6ee7b7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      if (type === "N" && isRed) {
+        // Mã Diện: Đầu chiến mã lửa đỏ/vàng, bờm lửa bay
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <path d="M58 22 L66 13 L68 26 L77 28 L69 36 L74 56 L58 64 L48 56 L55 38 L34 52 L28 44 L54 25 Z" fill="#b91c1c" stroke="#f5be58" stroke-width="2.2"/>
+          <path d="M68 25 Q83 34 77 56 Q72 68 64 74" stroke="#fb923c" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="62" cy="34" r="2.5" fill="#fde047"/>
+          <path d="M30 82 Q50 74 70 82" stroke="#f5be58" stroke-width="2.5" fill="none"/>
+        </svg>`;
+      }
+
+      if (type === "N" && !isRed) {
+        // Ma Lai: Đầu bay tóc ngược & ánh sáng nội tạng ma quái
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <circle cx="44" cy="44" r="15" fill="#1e5648" stroke="#5ef2c6" stroke-width="2.2"/>
+          <circle cx="39" cy="43" r="2.2" fill="#fde047"/>
+          <circle cx="49" cy="43" r="2.2" fill="#fde047"/>
+          <path d="M56 36 Q78 24 84 40 Q74 44 58 46 M56 48 Q82 50 80 65 Q68 62 55 54" fill="none" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M44 63 Q54 72 46 82 Q36 74 44 63 Z" fill="#34d399" fill-opacity="0.7" stroke="#a7f3d0" stroke-width="1.6"/>
+        </svg>`;
+      }
+
+      if (type === "P" && isRed) {
+        // Quỷ Sai: Binh lính Âm Phủ cầm giáo kích
+        return `<svg viewBox="0 0 100 100">
+          ${badge}
+          <circle cx="46" cy="40" r="12" fill="#7f1d1d" stroke="#f5be58" stroke-width="2"/>
+          <path d="M28 80 L32 55 L60 55 L64 80 Z" fill="#991b22" stroke="#f5be58" stroke-width="2"/>
+          <line x1="72" y1="20" x2="72" y2="84" stroke="#f5be58" stroke-width="3"/>
+          <path d="M66 28 L72 18 L78 28 Z" fill="#ffdf6b"/>
+        </svg>`;
+      }
+
+      // Cô Hồn: Bóng hồn u minh & bát hương nhang khói
+      return `<svg viewBox="0 0 100 100">
+        ${badge}
+        <path d="M33 68 C31 38 39 24 50 24 C61 24 69 38 67 68 L59 62 L50 70 L41 62 Z" fill="#235c4e" stroke="#6ee7b7" stroke-width="2"/>
+        <circle cx="45" cy="43" r="2" fill="#fef08a"/>
+        <circle cx="55" cy="43" r="2" fill="#fef08a"/>
+        <path d="M36 76 L64 76 L61 85 L39 85 Z" fill="#133830" stroke="#5ef2c6" stroke-width="1.8"/>
+        <line x1="50" y1="76" x2="50" y2="67" stroke="#fde68a" stroke-width="1.8"/>
+      </svg>`;
+    }
+
+    const INITIAL_BOARD = [
+      ["gR", "gN", "gB", "gQ", "gK", "gB", "gN", "gR"],
+      ["gP", "gP", "gP", "gP", "gP", "gP", "gP", "gP"],
+      [null, null, null, null, null, null, null, null],
+      [null, null, null, null, null, null, null, null],
+      [null, null, null, null, null, null, null, null],
+      [null, null, null, null, null, null, null, null],
+      ["rP", "rP", "rP", "rP", "rP", "rP", "rP", "rP"],
+      ["rR", "rN", "rB", "rQ", "rK", "rB", "rN", "rR"]
+    ];
+
+    let board = [];
+    let turn = "red";
+    let selected = null;
+    let legalMoves = [];
+    let skillMode = false;
+    let skillUsed = { red: false, green: false };
+    let gameOver = false;
+
+    const boardEl = document.getElementById("board");
+    const fxLayer = document.getElementById("fxLayer");
+    const turnBadge = document.getElementById("turnBadge");
+    const modeSelect = document.getElementById("modeSelect");
+    const skillBtn = document.getElementById("skillBtn");
+    const logBox = document.getElementById("logBox");
+    const rulesModal = document.getElementById("rulesModal");
+
+    function spawnWisps() {
+      const layer = document.getElementById("maTroiLayer");
+      const wisps = [
+        { left: "12%", top: "18%", size: 8, color: "#4ef2c4", dx: "14px", dy: "-10px", dur: "5.5s" },
+        { left: "78%", top: "24%", size: 10, color: "#67e8f9", dx: "-12px", dy: "12px", dur: "6.8s" },
+        { left: "44%", top: "12%", size: 7, color: "#34d399", dx: "10px", dy: "9px", dur: "7.2s" },
+        { left: "22%", top: "76%", size: 9, color: "#fb7185", dx: "12px", dy: "-12px", dur: "6.2s" },
+        { left: "82%", top: "72%", size: 8, color: "#fbbf24", dx: "-14px", dy: "-8px", dur: "5.8s" },
+        { left: "54%", top: "86%", size: 7, color: "#f87171", dx: "8px", dy: "-11px", dur: "6.5s" }
+      ];
+      wisps.forEach(w => {
+        const dot = document.createElement("div");
+        dot.className = "ma-troi";
+        dot.style.left = w.left;
+        dot.style.top = w.top;
+        dot.style.width = `${w.size}px`;
+        dot.style.height = `${w.size}px`;
+        dot.style.background = w.color;
+        dot.style.boxShadow = `0 0 12px ${w.color}`;
+        dot.style.setProperty("--dx", w.dx);
+        dot.style.setProperty("--dy", w.dy);
+        dot.style.setProperty("--dur", w.dur);
+        layer.appendChild(dot);
+      });
+    }
+
+    function addLog(text) {
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = text;
+      logBox.prepend(item);
+    }
+
+    function showFx(r, c, text) {
+      const el = document.createElement("div");
+      el.className = "fx-text";
+      el.style.left = `${(c + 0.5) * 12.5}%`;
+      el.style.top = `${(r + 0.5) * 12.5}%`;
+      el.textContent = text;
+      fxLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+
+    function parsePiece(code) {
+      if (!code) return null;
+      return {
+        color: code[0] === "r" ? "red" : "green",
+        type: code[1]
+      };
+    }
+
+    function inBounds(r, c) {
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
+    }
+
+    function getPseudoMoves(r, c, state = board) {
+      const p = parsePiece(state[r][c]);
+      if (!p) return [];
+      const moves = [];
+      const dir = p.color === "red" ? -1 : 1;
+
+      const addSliding = (dirs) => {
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc)) {
+            const target = parsePiece(state[nr][nc]);
+            if (!target) {
+              moves.push([nr, nc]);
+            } else {
+              if (target.color !== p.color) moves.push([nr, nc]);
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      };
+
+      const addStepping = (steps) => {
+        for (const [dr, dc] of steps) {
+          const nr = r + dr, nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          const target = parsePiece(state[nr][nc]);
+          if (!target || target.color !== p.color) moves.push([nr, nc]);
+        }
+      };
+
+      if (p.type === "K") {
+        addStepping([[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]);
+      } else if (p.type === "Q") {
+        addSliding([[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]);
+      } else if (p.type === "R") {
+        addSliding([[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (p.type === "B") {
+        addSliding([[-1,-1],[-1,1],[1,-1],[1,1]]);
+      } else if (p.type === "N") {
+        addStepping([[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]);
+      } else if (p.type === "P") {
+        const nr = r + dir;
+        if (inBounds(nr, c) && !state[nr][c]) moves.push([nr, c]);
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (inBounds(nr, nc) && state[nr][nc] && parsePiece(state[nr][nc]).color !== p.color) {
+            moves.push([nr, nc]);
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function getSkillTargets(color) {
+      const targets = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = parsePiece(board[r][c]);
+          if (p && p.color !== color && p.type !== "K") {
+            targets.push([r, c]);
+          }
+        }
+      }
+      return targets;
+    }
+
+    function updateHUD() {
+      const isRed = turn === "red";
+      turnBadge.className = `turn-badge ${turn}`;
+      turnBadge.textContent = isRed ? "Lượt: Diêm Vương Các (Đỏ)" : "Lượt: Bách Quỷ Dân Gian (Xanh)";
+
+      const canUseSkill = !gameOver && !skillUsed[turn] && !(modeSelect.value === "ai" && turn === "green");
+      skillBtn.disabled = !canUseSkill;
+      skillBtn.classList.toggle("active-skill", skillMode);
+      if (skillUsed[turn]) {
+        skillBtn.textContent = "✦ Linh Lực đã dùng";
+      } else if (skillMode) {
+        skillBtn.textContent = "✦ Chọn 1 quân địch để trảm/trấn";
+      } else {
+        const lordName = turn === "red" ? "Diêm Vương" : "Chằn Tinh";
+        skillBtn.textContent = `✦ Linh Lực ${lordName}`;
+      }
+    }
+
+    function renderBoard() {
+      const existingCells = boardEl.querySelectorAll(".cell");
+      existingCells.forEach(el => el.remove());
+
+      const skillTargets = skillMode ? getSkillTargets(turn) : [];
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement("div");
+          const isLight = (r + c) % 2 === 0;
+          const realmClass = r < 4 ? "realm-top" : "realm-bottom";
+          cell.className = `cell ${realmClass} ${isLight ? "light" : "dark"}`;
+
+          if (selected && selected[0] === r && selected[1] === c) {
+            cell.classList.add("selected");
+          }
+
+          const isMove = legalMoves.some(([mr, mc]) => mr === r && mc === c);
+          if (isMove) {
+            cell.classList.add("valid-move");
+            if (board[r][c]) cell.classList.add("valid-capture");
+          }
+
+          if (skillTargets.some(([sr, sc]) => sr === r && sc === c)) {
+            cell.classList.add("skill-target");
+          }
+
+          const p = parsePiece(board[r][c]);
+          if (p) {
+            const pieceEl = document.createElement("div");
+            pieceEl.className = `piece ${p.color}`;
+            pieceEl.title = `${PIECE_NAMES[p.color][p.type]} (${p.color === "red" ? "Diêm Vương Các" : "Bách Quỷ Dân Gian"})`;
+            pieceEl.innerHTML = createPieceSVG(p.color, p.type);
+            cell.appendChild(pieceEl);
+          }
+
+          cell.addEventListener("click", () => handleCellClick(r, c));
+          boardEl.insertBefore(cell, fxLayer);
+        }
+      }
+
+      updateHUD();
+    }
+
+    function executeMove(fr, fc, tr, tc) {
+      const moving = parsePiece(board[fr][fc]);
+      const target = parsePiece(board[tr][tc]);
+
+      board[tr][tc] = board[fr][fc];
+      board[fr][fc] = null;
+
+      const moverName = PIECE_NAMES[moving.color][moving.type];
+      if (target) {
+        const capName = PIECE_NAMES[target.color][target.type];
+        showFx(tr, tc, `Hạ ${capName}!`);
+        addLog(`<b>${moverName}</b> (${moving.color === "red" ? "Đỏ" : "Xanh"}) hạ gục <b>${capName}</b>.`);
+        if (target.type === "K") {
+          gameOver = true;
+          const winner = moving.color === "red" ? "Diêm Vương Các" : "Bách Quỷ Dân Gian";
+          addLog(`<span style="color:#ffd27d;font-weight:700;">★ ${winner} giành chiến thắng tuyệt đối!</span>`);
+        }
+      } else {
+        addLog(`<b>${moverName}</b> tiến đến ô (${tc + 1}, ${tr + 1}).`);
+      }
+
+      selected = null;
+      legalMoves = [];
+      skillMode = false;
+
+      if (!gameOver) {
+        turn = turn === "red" ? "green" : "red";
+      }
+
+      renderBoard();
+
+      if (!gameOver && modeSelect.value === "ai" && turn === "green") {
+        setTimeout(aiTurn, 420);
+      }
+    }
+
+    function handleCellClick(r, c) {
+      if (gameOver) return;
+      if (modeSelect.value === "ai" && turn === "green") return;
+
+      if (skillMode) {
+        const targets = getSkillTargets(turn);
+        if (targets.some(([sr, sc]) => sr === r && sc === c)) {
+          const victim = parsePiece(board[r][c]);
+          const victimName = PIECE_NAMES[victim.color][victim.type];
+          const casterName = turn === "red" ? "Diêm Vương" : "Chằn Tinh";
+          board[r][c] = null;
+          skillUsed[turn] = true;
+          skillMode = false;
+          showFx(r, c, `${casterName} Trảm!`);
+          addLog(`<b>${casterName}</b> thi triển Linh Lực, tiễn <b>${victimName}</b> về cõi hư vô!`);
+          turn = turn === "red" ? "green" : "red";
+          renderBoard();
+          if (!gameOver && modeSelect.value === "ai" && turn === "green") {
+            setTimeout(aiTurn, 450);
+          }
+        } else {
+          skillMode = false;
+          renderBoard();
+        }
+        return;
+      }
+
+      const clickedPiece = parsePiece(board[r][c]);
+
+      if (selected && legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
+        executeMove(selected[0], selected[1], r, c);
+        return;
+      }
+
+      if (clickedPiece && clickedPiece.color === turn) {
+        selected = [r, c];
+        legalMoves = getPseudoMoves(r, c);
+      } else {
+        selected = null;
+        legalMoves = [];
+      }
+
+      renderBoard();
+    }
+
+    function aiTurn() {
+      if (gameOver || turn !== "green") return;
+
+      const valueMap = { K: 1000, Q: 90, R: 50, B: 32, N: 30, P: 12 };
+
+      if (!skillUsed.green && Math.random() < 0.25) {
+        const targets = getSkillTargets("green").filter(([r, c]) => {
+          const p = parsePiece(board[r][c]);
+          return p && valueMap[p.type] >= 30;
+        });
+        if (targets.length > 0) {
+          const [tr, tc] = targets[Math.floor(Math.random() * targets.length)];
+          const victim = parsePiece(board[tr][tc]);
+          board[tr][tc] = null;
+          skillUsed.green = true;
+          showFx(tr, tc, "Chằn Tinh Trảm!");
+          addLog(`<b>Chằn Tinh</b> tung Linh Lực, đánh gục <b>${PIECE_NAMES[victim.color][victim.type]}</b>!`);
+          turn = "red";
+          renderBoard();
+          return;
+        }
+      }
+
+      const allMoves = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = parsePiece(board[r][c]);
+          if (p && p.color === "green") {
+            const ms = getPseudoMoves(r, c);
+            for (const [mr, mc] of ms) {
+              const cap = parsePiece(board[mr][mc]);
+              const score = (cap ? valueMap[cap.type] * 10 : 0) + (mr > r ? 2 : 0) + Math.random() * 4;
+              allMoves.push({ fr: r, fc: c, tr: mr, tc: mc, score });
+            }
+          }
+        }
+      }
+
+      if (allMoves.length === 0) return;
+      allMoves.sort((a, b) => b.score - a.score);
+      const best = allMoves[0];
+      executeMove(best.fr, best.fc, best.tr, best.tc);
+    }
+
+    function resetGame() {
+      board = INITIAL_BOARD.map(row => [...row]);
+      turn = "red";
+      selected = null;
+      legalMoves = [];
+      skillMode = false;
+      skillUsed = { red: false, green: false };
+      gameOver = false;
+      logBox.innerHTML = "";
+      addLog("Ván mới bắt đầu! <b>Diêm Vương Các</b> khai cuộc.");
+      renderBoard();
+    }
+
+    skillBtn.addEventListener("click", () => {
+      if (skillBtn.disabled) return;
+      skillMode = !skillMode;
+      selected = null;
+      legalMoves = [];
+      renderBoard();
+    });
+
+    resetBtn.addEventListener("click", resetGame);
+    modeSelect.addEventListener("change", resetGame);
+    document.getElementById("rulesBtn").addEventListener("click", () => rulesModal.classList.add("open"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => rulesModal.classList.remove("open"));
+    rulesModal.addEventListener("click", (e) => {
+      if (e.target === rulesModal) rulesModal.classList.remove("open");
+    });
+
+    spawnWisps();
+    resetGame();
+  </script>
+</body>
+</html>
